@@ -1,0 +1,82 @@
+// Modelo estrella - Data Mart de Ventas Jardineria
+// Pegar este codigo en https://dbdiagram.io/d para ver y editar el diagrama
+
+Table DIM_TIEMPO {
+  id_tiempo int [pk, note: 'Fecha en formato AAAAMMDD']
+  fecha date [not null, unique]
+  anio smallint [not null]
+  semestre tinyint [not null]
+  trimestre tinyint [not null]
+  mes tinyint [not null]
+  nombre_mes "varchar(15)" [not null]
+  dia tinyint [not null]
+}
+
+Table DIM_PRODUCTO {
+  id_producto int [pk, increment]
+  id_producto_origen int [not null, unique]
+  codigo_producto "varchar(15)" [not null]
+  nombre_producto "varchar(70)" [not null]
+  nombre_categoria "varchar(50)" [not null]
+  proveedor "varchar(50)"
+  dimensiones "varchar(25)"
+  precio_venta "decimal(15,2)" [not null]
+  precio_proveedor "decimal(15,2)"
+}
+
+Table DIM_CATEGORIA {
+  id_categoria int [pk, increment]
+  id_categoria_origen int [not null, unique]
+  nombre_categoria "varchar(50)" [not null]
+  descripcion "varchar(255)"
+}
+
+Table DIM_CLIENTE {
+  id_cliente int [pk, increment]
+  id_cliente_origen int [not null, unique]
+  nombre_cliente "varchar(50)" [not null]
+  nombre_contacto "varchar(61)"
+  ciudad "varchar(50)" [not null]
+  region "varchar(50)"
+  pais "varchar(50)"
+  limite_credito "decimal(15,2)"
+}
+
+Table DIM_EMPLEADO {
+  id_empleado int [pk, increment]
+  id_empleado_origen int [not null, unique]
+  nombre_completo "varchar(152)" [not null]
+  puesto "varchar(50)"
+  oficina "varchar(10)" [not null]
+  ciudad_oficina "varchar(30)" [not null]
+  pais_oficina "varchar(50)" [not null]
+}
+
+Table DIM_ESTADO_PEDIDO {
+  id_estado int [pk, increment]
+  estado "varchar(15)" [not null, unique]
+}
+
+Table FACT_VENTAS {
+  id_venta int [pk, increment]
+  id_tiempo int [not null]
+  id_producto int [not null]
+  id_categoria int [not null]
+  id_cliente int [not null]
+  id_empleado int [not null]
+  id_estado int [not null]
+  numero_pedido int [not null]
+  numero_linea smallint [not null]
+  cantidad int [not null]
+  precio_unidad "decimal(15,2)" [not null]
+  total_venta "decimal(15,2)" [not null]
+  costo_total "decimal(15,2)" [not null]
+  ganancia "decimal(15,2)" [not null]
+}
+
+Ref: FACT_VENTAS.id_tiempo > DIM_TIEMPO.id_tiempo
+Ref: FACT_VENTAS.id_producto > DIM_PRODUCTO.id_producto
+Ref: FACT_VENTAS.id_categoria > DIM_CATEGORIA.id_categoria
+Ref: FACT_VENTAS.id_cliente > DIM_CLIENTE.id_cliente
+Ref: FACT_VENTAS.id_empleado > DIM_EMPLEADO.id_empleado
+Ref: FACT_VENTAS.id_estado > DIM_ESTADO_PEDIDO.id_estado
