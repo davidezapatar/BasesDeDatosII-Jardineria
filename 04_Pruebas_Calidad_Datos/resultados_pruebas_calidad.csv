@@ -1,0 +1,37 @@
+﻿codigo;base_de_datos;dimension;tabla;prueba;registros;con_problema;resultado;accion
+O01;jardineria;Completitud;producto;Productos sin dimensiones;276;62;FALLA;Corregido en el script 04: se escribe No informado
+O02;jardineria;Completitud;cliente;Clientes sin region;36;5;FALLA;Corregido en el script 04 con el mapa de ubicaciones
+O03;jardineria;Completitud;empleado;Segundo apellido vacio en lugar de NULL;31;16;FALLA;Corregido en el script 02: el texto vacio pasa a NULL
+O04;jardineria;Completitud;pedido;Pedidos que no tienen productos;115;13;ADVERTENCIA;Se dejan en el Staging pero no generan ventas en el data mart
+O05;jardineria;Unicidad;detalle_pedido;Lineas de pedido repetidas (mismo pedido y producto);318;1;FALLA;Corregido en el script 02 con SELECT DISTINCT
+O06;jardineria;Validez;producto;Nombres de producto con espacios sobrantes;276;47;FALLA;Corregido en el script 02 con fn_LimpiarTexto
+O07;jardineria;Validez;producto y cliente;Textos con letras danadas por mala codificacion;312;3;FALLA;Corregido en el script 02 con fn_LimpiarTexto
+O08;jardineria;Validez;detalle_pedido;Ventas con precio mas de 50 % lejos del catalogo;318;7;ADVERTENCIA;Marcadas con precio_atipico = 1 en el script 04 para que la empresa las revise
+O09;jardineria;Validez;producto;Productos con precio de proveedor en 0;276;10;ADVERTENCIA;No se puede inventar el costo. Se avisa en el analisis
+O10;jardineria;Validez;detalle_pedido;Cantidades o precios en cero o negativos;318;0;PASA;Ninguna accion: no hay casos
+O11;jardineria;Consistencia;cliente y oficina;Paises escritos distinto (USA, Spain, EEUU, Inglaterra...);45;37;FALLA;Corregido en el script 02: todos los paises en espanol
+O12;jardineria;Consistencia;pedido;Pedidos con fechas que no tienen sentido;115;7;ADVERTENCIA;Marcados con fechas_inconsistentes = 1. No se usan para medir entregas
+O13;jardineria;Consistencia;Categoria_producto;Descripcion de categoria mal escrita;5;1;FALLA;Corregido en el script 02
+O14;jardineria;Integridad;detalle_pedido;Lineas de pedido sin pedido o sin producto;318;0;PASA;Ninguna accion: no hay casos
+O15;jardineria;Integridad;cliente;Clientes con representante de ventas que no existe;36;0;PASA;Ninguna accion: no hay casos
+S01;Staging;Completitud;TRF_PRODUCTO;Productos sin dimensiones;276;0;PASA;Comprueba la correccion de O01
+S02;Staging;Completitud;TRF_CLIENTE;Clientes sin region;36;0;PASA;Comprueba la correccion de O02
+S03;Staging;Unicidad;STG_DETALLE_PEDIDO;Lineas de pedido repetidas;317;0;PASA;Comprueba la correccion de O05
+S04;Staging;Validez;TRF_PRODUCTO;Nombres con espacios sobrantes;276;0;PASA;Comprueba la correccion de O06
+S05;Staging;Validez;TRF_PRODUCTO y TRF_CLIENTE;Textos con letras danadas;312;0;PASA;Comprueba la correccion de O07
+S06;Staging;Consistencia;TRF_CLIENTE y TRF_EMPLEADO;Paises que no estan escritos en espanol;67;0;PASA;Comprueba la correccion de O11
+S07;Staging;Consistencia;STG_MAPA_UBICACION;Ciudades del origen que no estan en el mapa;45;0;PASA;Asegura que todas las regiones quedaron normalizadas
+S08;Staging;Consistencia;TRF_VENTAS;Lineas que se perdieron entre STG_ y TRF_;317;0;PASA;La transformacion no debe perder ni agregar ventas
+S09;Staging;Integridad;TRF_VENTAS;Ventas con cliente o producto que no existe;317;0;PASA;Las ventas deben poder unirse con sus dimensiones
+D01;Data mart;Integridad;FACT_VENTAS;Ventas con alguna llave foranea sin pareja;317;0;PASA;Lo garantizan las restricciones FOREIGN KEY del script 05
+D02;Data mart;Unicidad;FACT_VENTAS;Lineas de venta repetidas;317;0;PASA;Lo garantiza la restriccion UNIQUE del script 05
+D03;Data mart;Unicidad;Dimensiones;Registros del origen cargados dos veces en una dimension;343;0;PASA;La carga incremental del script 06 no duplica
+D04;Data mart;Completitud;Dimensiones;Textos vacios en columnas usadas para agrupar;312;0;PASA;Los vacios se reemplazaron en la transformacion
+D05;Data mart;Exactitud;FACT_VENTAS;Total distinto de cantidad por precio;317;0;PASA;Recalcula cada linea
+D06;Data mart;Exactitud;FACT_VENTAS;Ganancia distinta de total menos costo;317;0;PASA;Recalcula cada linea
+D07;Data mart;Consistencia;FACT_VENTAS;Diferencia de unidades contra el Staging;8530;0;PASA;Las unidades deben ser iguales en las dos bases
+D08;Data mart;Consistencia;FACT_VENTAS;Diferencia de dinero contra el origen sin la linea repetida;317;0;PASA;El dinero del data mart debe cuadrar con el origen
+D09;Data mart;Consistencia;FACT_VENTAS;Categoria de la venta distinta a la del producto;317;0;PASA;Las dos formas de llegar a la categoria deben coincidir
+D10;Data mart;Validez;FACT_VENTAS;Dias de entrega negativos;210;0;PASA;Las fechas incoherentes se dejaron por fuera en el script 04
+D11;Data mart;Validez;FACT_VENTAS;Ventas marcadas con precio atipico;317;7;ADVERTENCIA;Quedan marcadas para que la empresa revise los pedidos 11, 31, 57, 58, 74, 76 y 100
+D12;Data mart;Validez;DIM_PRODUCTO;Productos con margen del 100 % (sin costo registrado);276;10;ADVERTENCIA;Se avisa en el analisis. La empresa debe registrar el costo
