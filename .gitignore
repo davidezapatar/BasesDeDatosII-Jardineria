@@ -1,0 +1,9 @@
+# Copias de seguridad de SQL Server (se generan con los scripts de backup)
+*.bak
+*.trn
+
+# Archivos temporales
+*.tmp
+~$*
+.DS_Store
+Thumbs.db
